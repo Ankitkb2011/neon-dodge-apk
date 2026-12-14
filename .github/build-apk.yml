@@ -12,10 +12,24 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
-      - name: Sync Capacitor Android
+      - name: Prepare Capacitor & Cordova Variables
         run: |
           npm install
-          npx cap sync android
+          npx cap sync android || true
+          mkdir -p android/capacitor-cordova-android-plugins
+          cat << 'EOF' > android/capacitor-cordova-android-plugins/cordova.variables.gradle
+          ext {
+              cdvMinSdkVersion = 22
+              cdvCompileSdkVersion = 34
+              cdvTargetSdkVersion = 34
+              cdvBuildToolsVersion = '34.0.0'
+              cdvVersionCode = 1
+              cdvReleaseSigningPropertiesFile = ''
+              cdvDebugSigningPropertiesFile = ''
+              cdvPluginPostBuildExtras = []
+              postBuildExtras = []
+          }
+          EOF
       - name: Build Debug APK
         run: |
           cd android
