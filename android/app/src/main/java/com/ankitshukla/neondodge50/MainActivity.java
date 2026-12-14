@@ -11,41 +11,60 @@ import com.startapp.sdk.adsbase.adlisteners.AdEventListener;
 
 public class MainActivity extends BridgeActivity {
     private StartAppAd rewardedAd;
+    private boolean isBridgeAttached = false;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        try {
+            StartAppSDK.init(this, "211445048", false);
+            StartAppAd.disableSplash();
+            rewardedAd = new StartAppAd(this);
+            loadRewardedVideo();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
 
-        // Start.io SDK Initialization with your App ID
-        StartAppSDK.init(this, "211445048", false);
-        StartAppAd.disableSplash();
-
-        rewardedAd = new StartAppAd(this);
-        loadRewardedVideo();
-
-        WebView webView = this.bridge.getWebView();
-        webView.addJavascriptInterface(new WebAppInterface(), "AndroidAds");
+    @Override
+    public void onStart() {
+        super.onStart();
+        if (!isBridgeAttached && this.bridge != null && this.bridge.getWebView() != null) {
+            WebView webView = this.bridge.getWebView();
+            webView.addJavascriptInterface(new WebAppInterface(), "AndroidAds");
+            isBridgeAttached = true;
+        }
     }
 
     private void loadRewardedVideo() {
-        rewardedAd.loadAd(StartAppAd.AdMode.REWARDED_VIDEO, new AdEventListener() {
-            @Override
-            public void onReceiveAd(Ad ad) {}
+        try {
+            if (rewardedAd != null) {
+                rewardedAd.loadAd(StartAppAd.AdMode.REWARDED_VIDEO, new AdEventListener() {
+                    @Override
+                    public void onReceiveAd(Ad ad) {}
 
-            @Override
-            public void onFailedToReceiveAd(Ad ad) {}
-        });
+                    @Override
+                    public void onFailedToReceiveAd(Ad ad) {}
+                });
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
     public class WebAppInterface {
         @JavascriptInterface
         public void showRewardedAd() {
             runOnUiThread(() -> {
-                if (rewardedAd != null && rewardedAd.isReady()) {
-                    rewardedAd.showAd();
-                    loadRewardedVideo();
-                } else {
-                    loadRewardedVideo();
+                try {
+                    if (rewardedAd != null && rewardedAd.isReady()) {
+                        rewardedAd.showAd();
+                        loadRewardedVideo();
+                    } else {
+                        loadRewardedVideo();
+                    }
+                } catch (Exception e) {
+                    e.printStackTrace();
                 }
             });
         }
