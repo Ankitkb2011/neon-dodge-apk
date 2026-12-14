@@ -1,6 +1,8 @@
-package com.ankitshukla.neondodge;
+package com.ankitshukla.neondodge50;
 
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
 import com.getcapacitor.BridgeActivity;
@@ -16,23 +18,30 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        try {
-            StartAppSDK.init(this, "211445048", false);
-            StartAppAd.disableSplash();
-            rewardedAd = new StartAppAd(this);
-            loadRewardedVideo();
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+
+        new Handler(Looper.getMainLooper()).postDelayed(() -> {
+            try {
+                StartAppSDK.init(MainActivity.this, "211445048", false);
+                StartAppAd.disableSplash();
+                rewardedAd = new StartAppAd(MainActivity.this);
+                loadRewardedVideo();
+            } catch (Throwable t) {
+                t.printStackTrace();
+            }
+        }, 1500);
     }
 
     @Override
     public void onStart() {
         super.onStart();
-        if (!isBridgeAttached && this.bridge != null && this.bridge.getWebView() != null) {
-            WebView webView = this.bridge.getWebView();
-            webView.addJavascriptInterface(new WebAppInterface(), "AndroidAds");
-            isBridgeAttached = true;
+        try {
+            if (!isBridgeAttached && this.bridge != null && this.bridge.getWebView() != null) {
+                WebView webView = this.bridge.getWebView();
+                webView.addJavascriptInterface(new WebAppInterface(), "AndroidAds");
+                isBridgeAttached = true;
+            }
+        } catch (Throwable t) {
+            t.printStackTrace();
         }
     }
 
@@ -47,8 +56,8 @@ public class MainActivity extends BridgeActivity {
                     public void onFailedToReceiveAd(Ad ad) {}
                 });
             }
-        } catch (Exception e) {
-            e.printStackTrace();
+        } catch (Throwable t) {
+            t.printStackTrace();
         }
     }
 
@@ -63,8 +72,8 @@ public class MainActivity extends BridgeActivity {
                     } else {
                         loadRewardedVideo();
                     }
-                } catch (Exception e) {
-                    e.printStackTrace();
+                } catch (Throwable t) {
+                    t.printStackTrace();
                 }
             });
         }

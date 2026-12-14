@@ -1,43 +1,81 @@
-<?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
-     <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+package com.ankitshukla.neondodge50;
 
-    <application
-        android:allowBackup="true"
-        android:icon="@mipmap/ic_launcher"
-        android:label="@string/app_name"
-        android:roundIcon="@mipmap/ic_launcher_round"
-        android:supportsRtl="true"
-        android:theme="@style/AppTheme">
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebView;
+import com.getcapacitor.BridgeActivity;
+import com.startapp.sdk.adsbase.Ad;
+import com.startapp.sdk.adsbase.StartAppAd;
+import com.startapp.sdk.adsbase.StartAppSDK;
+import com.startapp.sdk.adsbase.adlisteners.AdEventListener;
 
-        <activity
-            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|navigation"
-            android:name=".MainActivity"
-            android:label="@string/title_activity_main"
-            android:theme="@style/AppTheme.NoActionBarLaunch"
-            android:launchMode="singleTask"
-            android:exported="true">
+public class MainActivity extends BridgeActivity {
+    private StartAppAd rewardedAd;
+    private boolean isBridgeAttached = false;
 
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
 
-        </activity>
+        new Handler(Looper.getMainLooper()).postDelayed(() -> {
+            try {
+                StartAppSDK.init(MainActivity.this, "211445048", false);
+                StartAppAd.disableSplash();
+                rewardedAd = new StartAppAd(MainActivity.this);
+                loadRewardedVideo();
+            } catch (Throwable t) {
+                t.printStackTrace();
+            }
+        }, 1500);
+    }
 
-        <provider
-            android:name="androidx.core.content.FileProvider"
-            android:authorities="${applicationId}.fileprovider"
-            android:exported="false"
-            android:grantUriPermissions="true">
-            <meta-data
-                android:name="android.support.FILE_PROVIDER_PATHS"
-                android:resource="@xml/file_paths"></meta-data>
-        </provider>
-    </application>
+    @Override
+    public void onStart() {
+        super.onStart();
+        try {
+            if (!isBridgeAttached && this.bridge != null && this.bridge.getWebView() != null) {
+                WebView webView = this.bridge.getWebView();
+                webView.addJavascriptInterface(new WebAppInterface(), "AndroidAds");
+                isBridgeAttached = true;
+            }
+        } catch (Throwable t) {
+            t.printStackTrace();
+        }
+    }
 
-    <!-- Permissions -->
+    private void loadRewardedVideo() {
+        try {
+            if (rewardedAd != null) {
+                rewardedAd.loadAd(StartAppAd.AdMode.REWARDED_VIDEO, new AdEventListener() {
+                    @Override
+                    public void onReceiveAd(Ad ad) {}
 
-    <uses-permission android:name="android.permission.INTERNET" />
-</manifest>
+                    @Override
+                    public void onFailedToReceiveAd(Ad ad) {}
+                });
+            }
+        } catch (Throwable t) {
+            t.printStackTrace();
+        }
+    }
+
+    public class WebAppInterface {
+        @JavascriptInterface
+        public void showRewardedAd() {
+            runOnUiThread(() -> {
+                try {
+                    if (rewardedAd != null && rewardedAd.isReady()) {
+                        rewardedAd.showAd();
+                        loadRewardedVideo();
+                    } else {
+                        loadRewardedVideo();
+                    }
+                } catch (Throwable t) {
+                    t.printStackTrace();
+                }
+            });
+        }
+    }
+}
