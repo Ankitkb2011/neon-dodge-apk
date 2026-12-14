@@ -19,7 +19,7 @@ public class MainActivity extends BridgeActivity {
 
         try {
             StartAppSDK.init(this, "211445048", false);
-            StartAppSDK.setTestAdsEnabled(true); // Test video ad turant dekhne ke liye
+            //StartAppSDK.setTestAdsEnabled(true); // Test video ad turant dekhne ke liye
             StartAppAd.disableSplash();
 
             rewardedAd = new StartAppAd(this);
