@@ -77,7 +77,7 @@ public class MainActivity extends BridgeActivity {
 
                             @Override
                             public void onFailedToReceiveAd(Ad ad) {
-                                Toast.makeText(MainActivity.this, "Start.io Server: " + (ad != null ? ad.getErrorMessage() : "No Ad Fill"), Toast.LENGTH_SHORT).show();
+                               // Toast.makeText(MainActivity.this, "Start.io Server: " + (ad != null ? ad.getErrorMessage() : "No Ad Fill"), Toast.LENGTH_SHORT).show();
                             }
                         });
                     }
