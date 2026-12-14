@@ -3700,18 +3700,19 @@ body {
 })(window);
   </script>
   <script>
-  document.addEventListener('pointerdown', function(e) {
+  function triggerAndroidAd(e) {
     const btn = e.target.closest('button');
     if (!btn) return;
     const text = btn.innerText.toUpperCase();
-    if (text.includes('WATCH AD') || text.includes('2X COINS')) {
+    if (text.includes('WATCH AD') || text.includes('2X COINS') || text.includes('REVIVE')) {
       if (window.AndroidAds && window.AndroidAds.showRewardedAd) {
         window.AndroidAds.showRewardedAd();
       }
     }
-  }, true);
+  }
+  document.addEventListener('pointerdown', triggerAndroidAd, true);
+  document.addEventListener('click', triggerAndroidAd, true);
 </script>
-
 
 
 </body>
