@@ -9,12 +9,18 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '21'
-      - name: Fix AndroidManifest XML Namespace & Capacitor Module
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Fix AndroidManifest, Google Maven Mirror & Capacitor Module
         run: |
           PART1="http://schemas."
           PART2="android.com"
           SCHEMA="${PART1}${PART2}"
           sed -i "s|xmlns:android=\"[^\"]*\"|xmlns:android=\"$SCHEMA\"|g" android/app/src/main/AndroidManifest.xml
+
+          # Add Google Maven Central Mirror to bypass 429 Too Many Requests
+          sed -i 's|mavenCentral()|maven { url "https://googleapis.com" }\n        mavenCentral()|g' android/build.gradle
+          sed -i 's|mavenCentral()|maven { url "https://googleapis.com" }\n        mavenCentral()|g' android/settings.gradle || true
+
           mkdir -p android/capacitor-cordova-android-plugins/src/main
           cat << 'EOF' > android/capacitor-cordova-android-plugins/cordova.variables.gradle
           ext {
@@ -49,7 +55,7 @@ jobs:
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug --max-workers=2
+          ./gradlew assembleDebug --max-workers=1
       - uses: actions/upload-artifact@v4
         with:
           name: Neon-Dodge-50-APK
