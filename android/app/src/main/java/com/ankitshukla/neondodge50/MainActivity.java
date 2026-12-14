@@ -3,7 +3,6 @@ package com.ankitshukla.neondodge50;
 import android.os.Bundle;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
-import android.widget.Toast;
 import com.getcapacitor.BridgeActivity;
 import com.startapp.sdk.adsbase.Ad;
 import com.startapp.sdk.adsbase.StartAppAd;
@@ -11,19 +10,19 @@ import com.startapp.sdk.adsbase.StartAppSDK;
 import com.startapp.sdk.adsbase.adlisteners.AdEventListener;
 
 public class MainActivity extends BridgeActivity {
-    private StartAppAd rewardedAd;
+    private StartAppAd fullScreenAd;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
         try {
+            // Live Ads ON (Test mode off)
             StartAppSDK.init(this, "211445048", false);
-            //StartAppSDK.setTestAdsEnabled(true); // Test video ad turant dekhne ke liye
             StartAppAd.disableSplash();
 
-            rewardedAd = new StartAppAd(this);
-            loadRewardedVideo();
+            fullScreenAd = new StartAppAd(this);
+            preloadNextAd();
         } catch (Throwable t) {
             t.printStackTrace();
         }
@@ -43,10 +42,10 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
-    private void loadRewardedVideo() {
+    private void preloadNextAd() {
         try {
-            if (rewardedAd != null) {
-                rewardedAd.loadAd(StartAppAd.AdMode.REWARDED_VIDEO, new AdEventListener() {
+            if (fullScreenAd != null) {
+                fullScreenAd.loadAd(StartAppAd.AdMode.AUTOMATIC, new AdEventListener() {
                     @Override
                     public void onReceiveAd(Ad ad) {}
 
@@ -64,15 +63,24 @@ public class MainActivity extends BridgeActivity {
         public void showRewardedAd() {
             runOnUiThread(() -> {
                 try {
-                    if (rewardedAd != null && rewardedAd.isReady()) {
-                        rewardedAd.showAd();
-                        loadRewardedVideo();
-                    } else {
-                        Toast.makeText(MainActivity.this, "Loading Video Ad, tap again in 2 sec...", Toast.LENGTH_SHORT).show();
-                        loadRewardedVideo();
+                    if (fullScreenAd != null && fullScreenAd.isReady()) {
+                        fullScreenAd.showAd();
+                        preloadNextAd();
+                    } else if (fullScreenAd != null) {
+                        // Agar pehle se ready nahi hai toh turant load karke show karein
+                        fullScreenAd.loadAd(StartAppAd.AdMode.AUTOMATIC, new AdEventListener() {
+                            @Override
+                            public void onReceiveAd(Ad ad) {
+                                fullScreenAd.showAd();
+                                preloadNextAd();
+                            }
+
+                            @Override
+                            public void onFailedToReceiveAd(Ad ad) {}
+                        });
                     }
                 } catch (Throwable t) {
-                    Toast.makeText(MainActivity.this, "Ad Error: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+                    t.printStackTrace();
                 }
             });
         }
