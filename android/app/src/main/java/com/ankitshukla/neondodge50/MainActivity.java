@@ -3,6 +3,7 @@ package com.ankitshukla.neondodge50;
 import android.os.Bundle;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
+import android.widget.Toast;
 import com.getcapacitor.BridgeActivity;
 import com.startapp.sdk.adsbase.Ad;
 import com.startapp.sdk.adsbase.StartAppAd;
@@ -17,8 +18,8 @@ public class MainActivity extends BridgeActivity {
         super.onCreate(savedInstanceState);
 
         try {
-            // Live Ads ON (Test mode off)
-            StartAppSDK.init(this, "211445048", false);
+            // Live Ads ON (App ID: 211445048)
+            StartAppSDK.init(this, "211445048", true);
             StartAppAd.disableSplash();
 
             fullScreenAd = new StartAppAd(this);
@@ -67,7 +68,6 @@ public class MainActivity extends BridgeActivity {
                         fullScreenAd.showAd();
                         preloadNextAd();
                     } else if (fullScreenAd != null) {
-                        // Agar pehle se ready nahi hai toh turant load karke show karein
                         fullScreenAd.loadAd(StartAppAd.AdMode.AUTOMATIC, new AdEventListener() {
                             @Override
                             public void onReceiveAd(Ad ad) {
@@ -76,7 +76,9 @@ public class MainActivity extends BridgeActivity {
                             }
 
                             @Override
-                            public void onFailedToReceiveAd(Ad ad) {}
+                            public void onFailedToReceiveAd(Ad ad) {
+                                Toast.makeText(MainActivity.this, "Start.io Server: " + (ad != null ? ad.getErrorMessage() : "No Ad Fill"), Toast.LENGTH_SHORT).show();
+                            }
                         });
                     }
                 } catch (Throwable t) {
