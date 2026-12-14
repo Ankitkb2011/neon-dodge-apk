@@ -9,8 +9,10 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '21'
-      - name: Prepare Capacitor & Cordova Plugins Module
+      - name: Fix AndroidManifest XML Namespace & Capacitor Module
         run: |
+          SCHEMA="http://android.com"
+          sed -i "s|xmlns:android=\"[^\"]*\"|xmlns:android=\"$SCHEMA\"|g" android/app/src/main/AndroidManifest.xml
           mkdir -p android/capacitor-cordova-android-plugins/src/main
           cat << 'EOF' > android/capacitor-cordova-android-plugins/cordova.variables.gradle
           ext {
@@ -36,9 +38,9 @@ jobs:
               }
           }
           EOF
-          cat << 'EOF' > android/capacitor-cordova-android-plugins/src/main/AndroidManifest.xml
+          cat << EOF > android/capacitor-cordova-android-plugins/src/main/AndroidManifest.xml
           <?xml version="1.0" encoding="utf-8"?>
-          <manifest xmlns:android="http://android.com">
+          <manifest xmlns:android="$SCHEMA">
           </manifest>
           EOF
       - name: Build Debug APK
